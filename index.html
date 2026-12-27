@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Food Diary">
+<meta name="theme-color" content="#ffcb3d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#33182c" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Food Diary</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#ffffff; --head:#ffcb3d; --head-ink:#33182c; --head-soft:rgba(51,24,44,.12); --on-bg:#33182c; --on-ink:#ffffff;
+  --ink:#2b1626; --muted:#74616f; --line:#eae3e8; --soft:#f6f1f4; --plate:#ffffff; --plate-edge:#e4d9e1;
+  --accent:#d1321f; --field:#fff3cf;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1b0f18; --head:#33182c; --head-ink:#ffd765; --head-soft:rgba(255,215,101,.14); --on-bg:#ffd765; --on-ink:#33182c;
+    --ink:#f8eff5; --muted:#b8a3b1; --line:#3d2937; --soft:#2a1a25; --plate:#f3e9ef; --plate-edge:#cdbcc8;
+    --accent:#ff8672; --field:#3a2632;
+  }
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.hidden{display:none!important}
+
+header{position:sticky;top:0;z-index:20;background:var(--head);color:var(--head-ink);padding:calc(var(--safe-t) + 8px) 12px 12px}
+.bar{max-width:640px;margin:0 auto;display:flex;align-items:center}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.round:active{background:var(--head-soft)}
+.round:disabled{opacity:.25}
+.round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.when{flex:1;text-align:center}
+.when h1{font:800 26px/1.1 var(--round);margin:0}
+.when p{margin:2px 0 0;font-size:14px;font-weight:500}
+.seg{max-width:640px;margin:10px auto 0;display:flex;background:var(--head-soft);border-radius:14px;padding:3px}
+.seg button{flex:1;min-height:40px;border-radius:11px;font:700 16px var(--round)}
+.seg button[aria-pressed=true]{background:var(--on-bg);color:var(--on-ink)}
+
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(var(--safe-b) + 40px)}
+.meal-head{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.meal h2{font:800 22px/1.2 var(--round);margin:0}
+.link{min-height:44px;padding:0 4px;font-weight:600;color:var(--accent)}
+.addphoto{width:100%;height:172px;border-radius:22px;background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 16px var(--round)}
+.addphoto svg{width:178px;height:104px}
+.addphoto:active{opacity:.75}
+.snack .addphoto{height:64px;flex-direction:row}
+.snack .addphoto svg{width:26px;height:26px}
+.photos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}
+.photos::-webkit-scrollbar{display:none}
+.photos button{flex:0 0 100%;aspect-ratio:4/3;border-radius:22px;overflow:hidden;scroll-snap-align:center;background:var(--soft)}
+.photos.many button{flex-basis:86%}
+textarea{display:block;width:100%;min-height:50px;margin-top:8px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:transparent;color:inherit;font:inherit;resize:none;overflow:hidden;outline:none}
+textarea:focus{border-color:var(--ink)}
+textarea::placeholder{color:var(--muted);opacity:1}
+.none{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 12px 16px 18px;border-radius:22px;background:var(--soft)}
+.none b{font:700 19px var(--round)}
+.between{display:flex;align-items:center;gap:12px;margin:14px 0 8px}
+.between::before,.between::after{content:"";flex:1;height:1.5px;background:var(--line)}
+.between button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--soft);font-weight:600}
+.between button:active{opacity:.7}
+
+.cols,.wrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cols{font-size:13px;font-weight:600;color:var(--muted);text-align:center;margin-bottom:4px}
+.wday{display:block;width:100%;text-align:left;padding:10px 0 14px;border-top:1.5px solid var(--line)}
+.wday:active,.mday:active{opacity:.7}
+.wday:disabled{opacity:.4}
+.wday strong{display:block;font:800 17px var(--round);margin-bottom:6px}
+.now strong{color:var(--accent)}
+.cell{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--soft)}
+.cell.words{background:var(--field);padding:7px;font-size:13px;line-height:1.25}
+.cell.words span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere}
+.cell.skip{display:grid;place-items:center;text-align:center;font-size:13px;color:var(--muted);background:none;border:1.5px dashed var(--line)}
+.cell i{position:absolute;right:5px;bottom:5px;min-width:22px;height:22px;border-radius:11px;background:var(--on-bg);color:var(--on-ink);font:700 13px/22px var(--round);text-align:center}
+
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{text-align:center;font-size:13px;font-weight:600;color:var(--muted);padding-bottom:4px}
+.mday{position:relative;aspect-ratio:5/8;border-radius:12px;overflow:hidden;background:var(--soft);display:flex;flex-direction:column;gap:1px}
+.mday>img{flex:1 1 0;height:0}
+.mday b{position:absolute;top:4px;left:4px;min-width:24px;height:24px;padding:0 4px;border-radius:12px;font:700 14px/24px var(--round);text-align:center}
+.mday.pic b{background:var(--bg)}
+.mday.now b{background:var(--accent);color:var(--bg)}
+.mday.logged{background:var(--field)}
+.mday em{position:absolute;left:4px;right:4px;bottom:6px;font-style:normal;font-size:13px;line-height:1.15;text-align:center;color:var(--muted)}
+.mday:disabled{background:none;color:var(--muted);opacity:.6}
+.note{color:var(--muted);text-align:center;margin:18px 0 0}
+
+.shade{position:fixed;inset:0;z-index:40;background:rgba(20,8,16,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:640px;max-height:90%;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:14px 18px calc(var(--safe-b) + 22px)}
+.sheet h2{font:800 22px var(--round);margin:0}
+.sheet h3{font:700 17px var(--round);margin:20px 0 4px}
+.sheet p{margin:0 0 12px;color:var(--muted)}
+.big{width:100%;min-height:50px;border-radius:16px;font:700 16px var(--round);background:var(--soft);margin-bottom:8px}
+.big.main{background:var(--on-bg);color:var(--on-ink)}
+.viewer{position:fixed;inset:0;z-index:50;background:#120810;color:#fff;display:flex;flex-direction:column;padding:calc(var(--safe-t) + 6px) 0 calc(var(--safe-b) + 6px)}
+.viewer img{flex:1;height:0;object-fit:contain}
+.viewer div{display:flex;justify-content:space-between;padding:0 16px}
+.viewer button{min-height:48px;padding:0 6px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 28px);transform:translateX(-50%);z-index:60;width:max-content;max-width:88vw;padding:12px 18px;border-radius:24px;background:var(--on-bg);color:var(--on-ink);font-weight:600;text-align:center}
+.install{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:18px;padding:14px 6px 14px 16px;margin-bottom:10px;font-size:15px}
+.install div{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <button class="round" id="prev" aria-label="Earlier"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="round" id="today" aria-label="Go to today"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/><path d="M12 15h.01" stroke-width="4"/></svg></button>
+    <div class="when" aria-live="polite"><h1 id="title"></h1><p id="sub"></p></div>
+    <button class="round" id="more" aria-label="Backup and settings"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button>
+    <button class="round" id="next" aria-label="Later"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="seg" id="seg">
+    <button data-view="day">Day</button><button data-view="week">Week</button><button data-view="month">Month</button>
+  </div>
+</header>
+<main id="main"></main>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat().filter(x => x != null && x !== false));
+  return el;
+}
+function svg(markup) { const t = document.createElement('template'); t.innerHTML = markup; return t.content.firstChild; }
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayKey = () => keyOf(new Date());
+const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+const addMonths = (k, n) => {
+  const d = fromKey(k), first = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  first.setDate(Math.min(d.getDate(), last));
+  return keyOf(first);
+};
+const weekStart = k => addDays(k, -fromKey(k).getDay());
+const fmt = (k, o) => fromKey(k).toLocaleDateString(undefined, o);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = h('div', { class: 'toast', role: 'status' }, msg);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+/* ---------- storage (IndexedDB, on this phone only) ---------- */
+let db;
+const openDB = () => new Promise((res, rej) => {
+  const r = indexedDB.open('food-diary', 1);
+  r.onupgradeneeded = () => ['days', 'photos', 'thumbs'].forEach(s => r.result.createObjectStore(s));
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+function tx(stores, mode, fn) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(stores, mode);
+    const req = fn(t);
+    t.oncomplete = () => res(req && req.result);
+    t.onerror = t.onabort = () => rej(t.error);
+  });
+}
+const read = (store, id) => tx(store, 'readonly', t => t.objectStore(store).get(id));
+
+/* ---------- days ---------- */
+const MEALS = ['breakfast', 'lunch', 'dinner'];
+const NAME = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' };
+const days = {};
+let cur = todayKey();
+let view = 'day';
+
+const newMeal = type => ({ id: uid(), type, text: '', photos: [], skipped: false });
+const getDay = k => (days[k] ||= { meals: MEALS.map(newMeal) });
+const filled = m => !!m && (!!m.text.trim() || m.photos.length > 0);
+const logged = d => !!d && d.meals.some(m => filled(m) || m.skipped);
+
+const pending = new Set();
+let saveTimer;
+function save(k) { pending.add(k); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 300); }
+async function flush() {
+  clearTimeout(saveTimer);
+  const keys = [...pending];
+  pending.clear();
+  if (!keys.length) return;
+  try {
+    await tx('days', 'readwrite', t => {
+      const s = t.objectStore('days');
+      // An open but still empty snack doesn't count as something eaten.
+      keys.forEach(k => { logged(days[k]) ? s.put(days[k], k) : s.delete(k); });
+    });
+  } catch (e) {
+    keys.forEach(k => pending.add(k));
+    toast('Could not save. Your phone may be out of storage.');
+  }
+}
+
+/* ---------- photos ---------- */
+const urls = new Map();
+async function photoURL(store, id) {
+  const key = store + id;
+  if (!urls.has(key)) {
+    const blob = await read(store, id);
+    if (!blob) return '';
+    if (!urls.has(key)) urls.set(key, URL.createObjectURL(blob));
+  }
+  return urls.get(key);
+}
+function photo(id, store = 'photos', alt = '') {
+  const img = h('img', { alt });
+  photoURL(store, id).then(u => { if (u) img.src = u; }).catch(() => {});
+  return img;
+}
+function pickFiles(attrs) {
+  return new Promise(res => {
+    const inp = h('input', { type: 'file', class: 'hidden', ...attrs });
+    const done = files => { inp.remove(); res(files); };
+    inp.addEventListener('change', () => done([...inp.files]));
+    inp.addEventListener('cancel', () => done([]));
+    document.body.append(inp);
+    inp.click();
+  });
+}
+function shrink(img, max, quality) {
+  const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = h('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', quality));
+}
+async function storePhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const full = await shrink(img, 1400, .82), thumb = await shrink(img, 360, .78);
+    const id = uid();
+    await tx(['photos', 'thumbs'], 'readwrite', t => { t.objectStore('photos').put(full, id); t.objectStore('thumbs').put(thumb, id); });
+    return id;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addPhotos(k, m) {
+  for (const f of await pickFiles({ accept: 'image/*', multiple: true })) {
+    try { m.photos.push(await storePhoto(f)); m.skipped = false; }
+    catch (e) { toast('That photo could not be added.'); }
+  }
+  save(k); await flush(); render();
+}
+async function dropPhotos(ids) {
+  await tx(['photos', 'thumbs'], 'readwrite', t => ids.forEach(id => { t.objectStore('photos').delete(id); t.objectStore('thumbs').delete(id); }));
+  ids.forEach(id => ['photos', 'thumbs'].forEach(s => { URL.revokeObjectURL(urls.get(s + id)); urls.delete(s + id); }));
+}
+function viewPhoto(k, m, id) {
+  const v = h('div', { class: 'viewer', role: 'dialog', 'aria-label': 'Photo' }, photo(id, 'photos', NAME[m.type]),
+    h('div', {},
+      h('button', { onclick: async () => {
+        if (!confirm('Delete this photo?')) return;
+        m.photos = m.photos.filter(x => x !== id);
+        save(k); await flush(); await dropPhotos([id]); v.remove(); render();
+      } }, 'Delete photo'),
+      h('button', { onclick: () => v.remove() }, 'Done')));
+  document.body.append(v);
+}
+
+/* ---------- day view ---------- */
+const PLATE = `<svg viewBox="0 0 178 104" aria-hidden="true"><ellipse cx="89" cy="56" rx="45" ry="45" fill="var(--plate-edge)"/><circle cx="89" cy="52" r="45" fill="var(--plate)"/><circle cx="89" cy="52" r="30" fill="none" stroke="var(--plate-edge)" stroke-width="2.5"/><g fill="none" stroke="var(--on-bg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 14v18a9 9 0 0 0 18 0V14M27 14v76M151 90V14c10 6 13 20 12 36h-12"/></g><path d="M89 41v22M78 52h22" stroke="#d1321f" stroke-width="5" stroke-linecap="round"/></svg>`;
+const PLUS = `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 4v18M4 13h18" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/></svg>`;
+const grow = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 3 + 'px'; };
+
+function mealBlock(k, d, m) {
+  const name = NAME[m.type], snack = m.type === 'snack';
+  if (m.skipped) return h('section', { class: 'meal', id: m.id }, h('div', { class: 'none' },
+    h('b', {}, `No ${m.type} today`),
+    h('button', { class: 'link', onclick: () => { m.skipped = false; save(k); render(); } }, 'Undo')));
+
+  const skip = h('button', { class: 'link', onclick: () => { m.skipped = true; m.text = ''; save(k); render(); } }, `Skip ${m.type}`);
+  const remove = h('button', { class: 'link', onclick: async () => {
+    if (filled(m) && !confirm('Remove this snack?')) return;
+    d.meals = d.meals.filter(x => x !== m);
+    save(k); await flush(); await dropPhotos(m.photos); render();
+  } }, 'Remove');
+  const more = h('button', { class: 'link', onclick: () => addPhotos(k, m) }, 'Add another photo');
+  const ta = h('textarea', { rows: 1, 'aria-label': `${name} description`, placeholder: 'What was it? How much, or calories' });
+  ta.value = m.text;
+  const sync = () => { if (!snack) skip.classList.toggle('hidden', filled(m)); };
+  ta.addEventListener('input', () => { m.text = ta.value; grow(ta); sync(); save(k); });
+  sync();
+
+  return h('section', { class: 'meal' + (snack ? ' snack' : ''), id: m.id },
+    h('div', { class: 'meal-head' }, h('h2', {}, name), h('div', {}, m.photos.length > 0 && more, ' ', snack ? remove : skip)),
+    m.photos.length
+      ? h('div', { class: 'photos' + (m.photos.length > 1 ? ' many' : '') }, m.photos.map(id =>
+          h('button', { 'aria-label': `Open ${m.type} photo`, onclick: () => viewPhoto(k, m, id) }, photo(id, 'photos', name))))
+      : h('button', { class: 'addphoto', 'aria-label': `Add ${m.type} photo`, onclick: () => addPhotos(k, m) }, svg(snack ? PLUS : PLATE), 'Add photo'),
+    ta);
+}
+function renderDay() {
+  const k = cur, d = getDay(k), out = [];
+  d.meals.forEach((m, i) => {
+    out.push(mealBlock(k, d, m), h('div', { class: 'between' }, h('button', { onclick: () => {
+      const s = newMeal('snack');
+      d.meals.splice(i + 1, 0, s);
+      render();
+      document.getElementById(s.id).scrollIntoView({ block: 'center' });
+    } }, 'Add a snack')));
+  });
+  return out;
+}
+
+/* ---------- week view ---------- */
+function weekCell(m, extra) {
+  if (!m) return h('div', { class: 'cell' });
+  if (m.skipped) return h('div', { class: 'cell skip' }, `No ${m.type}`);
+  if (!filled(m)) return h('div', { class: 'cell' });
+  const badge = extra > 1 && h('i', {}, String(extra));
+  if (m.photos.length) return h('div', { class: 'cell' }, photo(m.photos[0], 'thumbs', NAME[m.type]), badge);
+  return h('div', { class: 'cell words' }, h('span', {}, m.text.trim()), badge);
+}
+function renderWeek() {
+  const start = weekStart(cur), tk = todayKey();
+  return [
+    h('div', { class: 'cols' }, ['Breakfast', 'Lunch', 'Dinner', 'Snacks'].map(x => h('div', {}, x))),
+    ...Array.from({ length: 7 }, (_, i) => addDays(start, i)).map(k => {
+      const ms = days[k] ? days[k].meals : [];
+      const snacks = ms.filter(m => m.type === 'snack' && filled(m));
+      const best = snacks.find(m => m.photos.length) || snacks[0];
+      return h('button', { class: 'wday' + (k === tk ? ' now' : ''), disabled: k > tk, onclick: () => openDay(k) },
+        h('strong', {}, (k === tk ? 'Today, ' : '') + fmt(k, { weekday: 'long', month: 'short', day: 'numeric' })),
+        k <= tk && h('div', { class: 'wrow' }, MEALS.map(t => weekCell(ms.find(m => m.type === t))), weekCell(best, snacks.length)));
+    })];
+}
+
+/* ---------- month view ---------- */
+function renderMonth() {
+  const base = fromKey(cur), y = base.getFullYear(), mo = base.getMonth(), tk = todayKey();
+  const grid = h('div', { class: 'month' }, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => h('div', { class: 'dow' }, x)));
+  for (let i = new Date(y, mo, 1).getDay(); i > 0; i--) grid.append(h('div'));
+  let count = 0;
+  for (let n = 1, last = new Date(y, mo + 1, 0).getDate(); n <= last; n++) {
+    const k = `${y}-${pad(mo + 1)}-${pad(n)}`, d = days[k], has = logged(d);
+    if (has) count++;
+    const pics = has ? d.meals.flatMap(m => m.photos.slice(0, 1)).slice(0, 3) : [];
+    const eaten = has ? d.meals.filter(filled).length : 0;
+    grid.append(h('button', {
+      class: 'mday' + (k === tk ? ' now' : '') + (has ? ' logged' : '') + (pics.length ? ' pic' : ''),
+      disabled: k > tk, onclick: () => openDay(k),
+      'aria-label': fmt(k, { weekday: 'long', month: 'long', day: 'numeric' }) + (has ? ', logged' : '')
+    }, pics.map(id => photo(id, 'thumbs')), h('b', {}, String(n)),
+      has && !pics.length && h('em', {}, eaten ? `${eaten} ${eaten === 1 ? 'item' : 'items'}` : 'None')));
+  }
+  return [grid, h('p', { class: 'note' }, count ? `${count} ${count === 1 ? 'day' : 'days'} logged. Tap a day to open it.` : 'Nothing logged this month yet.')];
+}
+
+/* ---------- backup: one file holding a small index followed by the raw photos ---------- */
+const MAGIC = 'FOODDIARY1';
+async function makeBackup() {
+  await flush();
+  const ids = await tx('photos', 'readonly', t => t.objectStore('photos').getAllKeys());
+  const out = {};
+  Object.keys(days).filter(k => logged(days[k])).forEach(k => { out[k] = days[k]; });
+  const index = { days: out, files: [] }, blobs = [];
+  for (const id of ids) for (const store of ['photos', 'thumbs']) {
+    const b = await read(store, id);
+    if (b) { index.files.push([store, id, b.size]); blobs.push(b); }
+  }
+  const json = new Blob([JSON.stringify(index)]);
+  return new File([MAGIC, String(json.size).padStart(12, '0'), json, ...blobs], `food-diary-${todayKey()}.backup`, { type: 'application/octet-stream' });
+}
+async function shareBackup(file) {
+  if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file] });
+  const a = h('a', { href: URL.createObjectURL(file), download: file.name });
+  document.body.append(a); a.click(); a.remove();
+}
+async function readBackup(file) {
+  const head = MAGIC.length + 12, top = await file.slice(0, head).text();
+  if (!top.startsWith(MAGIC)) throw new Error('not a backup');
+  const size = Number(top.slice(MAGIC.length));
+  const index = JSON.parse(await file.slice(head, head + size).text());
+  if (index.files.reduce((n, f) => n + f[2], head + size) !== file.size) throw new Error('incomplete');
+  return { index, at: head + size };
+}
+async function restore() {
+  const [file] = await pickFiles({});
+  if (!file) return;
+  let b;
+  try { b = await readBackup(file); } catch (e) { toast('That is not a complete Food Diary backup.'); return; }
+  if (!confirm('Restore this backup? Days in it will replace the same days on this phone.')) return;
+  try {
+    let at = b.at;
+    for (const [store, id, size] of b.index.files) {
+      const blob = new Blob([await file.slice(at, at + size).arrayBuffer()], { type: 'image/jpeg' });
+      await tx(store, 'readwrite', t => { t.objectStore(store).put(blob, id); });
+      at += size;
+    }
+    Object.entries(b.index.days).forEach(([k, d]) => { days[k] = d; pending.add(k); });
+    await flush();
+    document.querySelectorAll('.shade').forEach(x => x.remove());
+    toast('Backup restored'); render();
+  } catch (e) { toast('Could not finish restoring. Your phone may be out of storage.'); }
+}
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const SHARE_STEPS = 'In Safari, tap the Share button (the square with an arrow), then "Add to Home Screen".';
+function openSettings() {
+  let ready = null;
+  const saveBtn = h('button', { class: 'big main', onclick: async () => {
+    try {
+      if (!ready) { saveBtn.textContent = 'Getting it ready…'; ready = await makeBackup(); }
+      await shareBackup(ready);
+      ready = null; saveBtn.textContent = 'Save a backup';
+    } catch (e) {
+      // Safari only opens the share sheet right after a tap, so a slow backup needs a second one.
+      if (ready && e.name === 'NotAllowedError') { saveBtn.textContent = 'Backup ready, tap to save it'; return; }
+      ready = null; saveBtn.textContent = 'Save a backup';
+      if (e.name !== 'AbortError') toast('Could not make the backup.');
+    }
+  } }, 'Save a backup');
+  const shade = h('div', { class: 'shade', onclick: e => { if (e.target === shade) shade.remove(); } },
+    h('div', { class: 'sheet', role: 'dialog', 'aria-label': 'Your data' },
+      h('div', { class: 'meal-head' }, h('h2', {}, 'Your data'), h('button', { class: 'link', onclick: () => shade.remove() }, 'Close')),
+      h('p', {}, 'Your photos and notes are saved only on this phone. They are never uploaded. Deleting the app from your home screen deletes them too, so save a backup now and then.'),
+      saveBtn, h('button', { class: 'big', onclick: restore }, 'Restore a backup'),
+      !isApp() && [h('h3', {}, 'Put it on your home screen'), h('p', {}, SHARE_STEPS)]));
+  document.body.append(shade);
+}
+
+/* ---------- screen ---------- */
+function installNote() {
+  if (isApp() || !/iphone|ipad|ipod/i.test(navigator.userAgent) || localStorage.getItem('food-diary-hide-install')) return [];
+  const n = h('div', { class: 'install' },
+    h('div', {}, h('b', {}, 'Add this to your home screen first. '), SHARE_STEPS + ' Meals logged here in Safari will not show up in the home screen app.'),
+    h('button', { class: 'round', 'aria-label': 'Hide this', onclick: () => { localStorage.setItem('food-diary-hide-install', '1'); n.remove(); } }, svg('<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>')));
+  return [n];
+}
+const step = n => view === 'day' ? addDays(cur, n) : view === 'week' ? addDays(cur, 7 * n) : addMonths(cur, n);
+function render() {
+  const tk = todayKey(), y = scrollY;
+  let title, sub, atEnd;
+  if (view === 'day') {
+    const near = cur === tk ? 'Today' : cur === addDays(tk, -1) ? 'Yesterday' : '';
+    title = near || fmt(cur, { weekday: 'long' });
+    sub = fmt(cur, { weekday: near ? 'long' : undefined, month: 'long', day: 'numeric' });
+    atEnd = cur >= tk;
+  } else if (view === 'week') {
+    const s = weekStart(cur);
+    title = s === weekStart(tk) ? 'This week' : 'Week';
+    sub = fmt(s, { month: 'short', day: 'numeric' }) + ' to ' + fmt(addDays(s, 6), { month: 'short', day: 'numeric' });
+    atEnd = s >= weekStart(tk);
+  } else {
+    title = fmt(cur, { month: 'long' });
+    sub = fmt(cur, { year: 'numeric' });
+    atEnd = cur.slice(0, 7) >= tk.slice(0, 7);
+  }
+  $('#title').textContent = title;
+  $('#sub').textContent = sub;
+  $('#next').disabled = atEnd;
+  document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+  $('#main').replaceChildren(...installNote(), ...(view === 'day' ? renderDay() : view === 'week' ? renderWeek() : renderMonth()));
+  document.querySelectorAll('textarea').forEach(grow);
+  scrollTo(0, y);
+}
+function show(k, v = view) {
+  const tk = todayKey();
+  flush(); cur = k > tk ? tk : k; view = v;
+  render(); scrollTo(0, 0);
+}
+const openDay = k => show(k, 'day');
+$('#prev').onclick = () => show(step(-1));
+$('#next').onclick = () => show(step(1));
+$('#today').onclick = () => openDay(todayKey());
+$('#more').onclick = openSettings;
+document.querySelectorAll('#seg button').forEach(b => { b.onclick = () => show(cur, b.dataset.view); });
+
+// Reopening the app on a new day starts on that day.
+let hiddenDay = todayKey();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenDay = todayKey(); flush(); }
+  else if (hiddenDay !== todayKey()) openDay(todayKey());
+});
+addEventListener('pagehide', flush);
+
+(async () => {
+  try {
+    db = await openDB();
+    const keys = await tx('days', 'readonly', t => t.objectStore('days').getAllKeys());
+    const vals = await tx('days', 'readonly', t => t.objectStore('days').getAll());
+    keys.forEach((k, i) => { days[k] = vals[i]; });
+  } catch (e) {
+    $('#main').replaceChildren(h('p', { class: 'note' }, 'This browser could not open its storage. If you are in Private Browsing, switch to a normal Safari tab.'));
+    return;
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
